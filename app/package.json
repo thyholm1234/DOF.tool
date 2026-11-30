@@ -15,6 +15,6 @@
     "@capgo/background-geolocation": "^8.6.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.2"
+    "@capacitor/cli": "^8.6.3"
   }
 }
