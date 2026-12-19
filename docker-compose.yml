@@ -52,33 +52,10 @@ x-app: &app
       condition: service_started
     rustfs:
       condition: service_healthy
-    postgres:
-      condition: service_healthy
     valkey:
       condition: service_healthy
 
 services:
-  postgres:
-    image: postgis/postgis:17-3.5
-    restart: unless-stopped
-    logging: *logging
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-portal}
-      POSTGRES_USER: ${POSTGRES_USER:-portal}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-portal}
-      TZ: Europe/Copenhagen
-    command: >
-      postgres -c shared_buffers=1GB -c work_mem=64MB -c maintenance_work_mem=512MB
-               -c effective_cache_size=4GB -c max_wal_size=4GB -c random_page_cost=1.1
-               -c max_connections=200
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-portal} -d ${POSTGRES_DB:-portal}"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
   valkey:
     image: valkey/valkey:8.1
     restart: unless-stopped
@@ -128,8 +105,6 @@ services:
       DBADMIN_PASSWORD: ${DBADMIN_PASSWORD:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-10.0.1.1}
-      # Den nuværende samlede database – kilden når panelet migrerer
-      LEGACY_POSTGRES_DSN: postgresql+asyncpg://${POSTGRES_USER:-portal}:${POSTGRES_PASSWORD:-portal}@postgres:5432/${POSTGRES_DB:-portal}
       DBNODE_IMAGE: doftool-dbnode:latest
     ports:
       # Kun på DBADMIN_BIND (standard: kun serveren selv). Panelet styrer Docker – udstil det aldrig mod internettet;
@@ -289,7 +264,6 @@ volumes:
   models:
   speech_work:
   rustfs:
-  pgdata:
   valkeydata:
   media:
   weather:

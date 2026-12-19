@@ -10,6 +10,7 @@ import socket
 SOCKET = "/var/run/docker.sock"
 IMAGE = os.environ.get("DBNODE_IMAGE", "doftool-dbnode:latest")
 BUILD_CONTEXT = "/app/dbnode"  # kopieret ind i panelets billede, så noden altid bygges af den kode panelet er bygget med
+MEM_LIMIT = os.environ.get("DBNODE_MEM_LIMIT", "2560m")
 TUNING = ["-c", "shared_buffers=1GB", "-c", "work_mem=64MB", "-c", "maintenance_work_mem=512MB", "-c", "effective_cache_size=4GB",
           "-c", "max_wal_size=8GB", "-c", "random_page_cost=1.1", "-c", "max_connections=200", "-c", "wal_level=replica", "-c", "max_wal_senders=10",
           "-c", "hot_standby=on", "-c", "wal_keep_size=2GB",
@@ -49,6 +50,7 @@ def create_primary(cli, project: str, network: str, name: str, token: str, dbnam
     cli.images.build(path=BUILD_CONTEXT, tag=IMAGE, rm=True)  # bygges hver gang (lagcachen gør det hurtigt)
     cli.containers.run(IMAGE, ["postgres", *TUNING], name=cname, detach=True, network=network,
                        restart_policy={"Name": "unless-stopped"}, labels={"dof.dbnode": name},
+                       mem_limit=MEM_LIMIT, memswap_limit=MEM_LIMIT,  # loft, så en tung forespørgsel ikke presser hele værten i swap
                        log_config={"Type": "json-file", "Config": {"max-size": "10m", "max-file": "5"}},
                        environment={"POSTGRES_DB": dbname, "POSTGRES_USER": user, "POSTGRES_PASSWORD": token, "DB_ROLE": "primary",
                                     "TZ": "Europe/Copenhagen"},
